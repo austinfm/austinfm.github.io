@@ -16,6 +16,7 @@ from multiprocessing import Pool
 HOME = os.path.expanduser("~")
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "json", "token_usage.json")
 ROOTS = [HOME + "/.claude/projects", *glob.glob(HOME + "/.claude/projects.bak-*"), *glob.glob(HOME + "/.pi*/")]
+FIRST_DAY = "2026-06-30"  # first session on record; earlier or tiny rows come from other projects' test data
 OTHER = "Self-hosted lab models"
 LOCAL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".local")
 
@@ -121,7 +122,7 @@ def main():
                 if total > days[day, model][0]:
                     days[day, model] = [total, output]
 
-    rows = [[d, m, t, o] for (d, m), (t, o) in sorted(days.items()) if t >= 5000]  # smaller rows are test fixtures
+    rows = [[d, m, t, o] for (d, m), (t, o) in sorted(days.items()) if t >= 5000 and d >= FIRST_DAY]
     if not rows:
         raise SystemExit("no usage found; file left unchanged")
     with open(OUT + ".tmp", "w") as fh:
