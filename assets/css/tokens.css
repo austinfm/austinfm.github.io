@@ -1,0 +1,32 @@
+.tk{--s:#fff;--ink:#191919;--mut:#666;--line:#ddd;--c0:#ebedf0;--c1:#b6d5f8;--c2:#6aabf1;--c3:#2370cd;--c4:#0e3d7e;--bar:#257de0;color:var(--ink);font-variant-numeric:tabular-nums}
+html[data-theme="dark"] .tk{--s:#191919;--ink:#efefef;--mut:#a8a8a8;--line:#3a3a3a;--c0:#2b2d31;--c1:#0f4a96;--c2:#2370cd;--c3:#519ced;--c4:#b6d5f8;--bar:#338ced}
+.tk-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin:0 0 1.5rem}
+.tk-tiles div{border-top:2px solid var(--line);padding-top:.5rem}
+.tk-tiles b{display:block;font-size:1.6rem;font-weight:500;line-height:1.2}
+.tk-tiles span,.tk-note{color:var(--mut);font-size:.875rem}
+.tk-ctl{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin-bottom:1.25rem}
+.tk-ctl select,.tk-ctl button{font:inherit;font-size:.9rem;color:var(--ink);background:var(--s);border:1px solid var(--line);border-radius:4px;padding:.35rem .7rem;min-height:36px;cursor:pointer}
+.tk-seg{display:inline-flex}
+.tk-seg button:first-child{border-radius:4px 0 0 4px}
+.tk-seg button:last-child{border-radius:0 4px 4px 0;border-left:0}
+.tk .tk-ctl button[aria-pressed="true"]{background:#1b64be;border-color:#1b64be;color:#fff}
+.tk :focus-visible{outline:2px solid var(--bar);outline-offset:2px}
+.tk-scroll{overflow-x:auto;padding-bottom:4px}
+.tk svg{display:block;width:100%;min-width:680px;height:auto}
+.tk svg text{fill:var(--mut);font-size:10px}
+.tk rect.d:hover{stroke:var(--ink);stroke-width:1.5}
+.tk-key{display:flex;gap:4px;align-items:center;justify-content:flex-end;color:var(--mut);font-size:.8rem;margin:.25rem 0 0}
+.tk-key i{width:12px;height:12px;border-radius:2px;display:inline-block}
+.tk h2{margin-top:2.5rem}
+.tk-m{border-top:1px solid var(--line);padding:1rem 0}
+.tk-mh{display:flex;justify-content:space-between;gap:1rem;align-items:baseline}
+.tk-mh b{font-weight:500}
+.tk-mh span{color:var(--mut);font-size:.9rem;text-align:right}
+.tk-bar{height:8px;margin:.4rem 0 .8rem}
+.tk-bar i{display:block;height:100%;background:var(--bar);border-radius:0 4px 4px 0}
+.tk table{width:100%;font-size:.875rem;border-collapse:collapse;color:var(--ink)}
+.tk th,.tk td{text-align:right;white-space:nowrap;padding:.35rem .5rem;border-bottom:1px solid var(--line)}
+.tk th:first-child,.tk td:first-child{text-align:left}
+.tk summary{cursor:pointer;margin:1rem 0}
+.tk-tip{position:fixed;z-index:2000;pointer-events:none;background:#191919;color:#fff;border:1px solid #555;border-radius:4px;padding:.4rem .6rem;font-size:.8rem;line-height:1.4;max-width:260px}
+@media(max-width:600px){.tk-tiles{grid-template-columns:repeat(2,1fr)}}

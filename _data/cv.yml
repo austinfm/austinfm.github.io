@@ -1,0 +1,43 @@
+cv:
+  name: Austin Martin
+  label: PhD student, Mechanical Science and Engineering
+  location: Urbana, IL
+  summary: PhD student working on manufacturing automation and quality control, with a focus on inkjet printing, 3D reconstruction and metrology.
+  social_networks:
+    - network: GitHub
+      username: austinfm
+  sections:
+    Education:
+      - institution: University of Illinois Urbana-Champaign
+        location: Urbana, IL
+        area: Mechanical Science and Engineering
+        studyType: PhD
+        start_date: 2025-09
+        end_date: present
+        highlights:
+          - "Advisor: William P. King"
+      - institution: University of Washington
+        location: Seattle, WA
+        area: Mechanical Engineering
+        studyType: BS
+        date: 2025
+        highlights:
+          - Mechatronics focus
+    Experience:
+      - company: King Lab, University of Illinois Urbana-Champaign
+        position: PhD researcher
+        location: Urbana, IL
+        start_date: 2025-09
+        end_date: present
+        highlights:
+          - Building an inkjet printing testbed with synchronized imaging of droplets in flight.
+          - Comparing photogrammetry and learned 3D reconstruction methods against laser scans.
+          - Developing software that aligns scanned parts to reference geometry.
+          - Working on recovery of parametric CAD models from text, drawings and point clouds.
+    Projects:
+      - name: ADB Capture
+        url: https://github.com/austinfm/ADB-Capture
+        summary: Command-line tool that syncs new photos, screenshots and videos from an Android device to a computer as they are taken.
+      - name: iOS Capture
+        url: https://github.com/austinfm/iOS-Capture
+        summary: The same live-sync workflow for iPhone and iPad, in pure Python.
