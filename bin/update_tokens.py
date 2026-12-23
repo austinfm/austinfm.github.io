@@ -4,8 +4,12 @@
 Only dates, public model names and token counts are written. No prompts, paths or
 project names. Any model not on the public list is reported as "Self-hosted lab models".
 Days already in the file are kept when their logs are later deleted.
+
+Two optional, git-ignored inputs add usage recorded elsewhere:
+  .local/messages/*.gz  {message id: [day, model, total, output]} collected from other machines
+  .local/ledger.json    {day: [total, output]} for self-hosted models, from a log of every call
 """
-import collections, glob, json, os, re
+import collections, glob, gzip, json, os, re
 from datetime import datetime
 from multiprocessing import Pool
 
@@ -13,10 +17,13 @@ HOME = os.path.expanduser("~")
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "json", "token_usage.json")
 ROOTS = [HOME + "/.claude/projects", *glob.glob(HOME + "/.claude/projects.bak-*"), *glob.glob(HOME + "/.pi*/")]
 OTHER = "Self-hosted lab models"
+LOCAL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".local")
 
 
 def public_name(model):
     m = model.split("/")[-1].lower().replace("[1m]", "")
+    if re.search(r"stub|faux|synthetic", m):  # test doubles, not models
+        return None
     hit = re.search(r"(opus|sonnet|haiku|fable)-(\d+)(?:-(\d{1,2}))?(?:-\d{8})?$", m)
     if hit:
         return f"Claude {hit[1].title()} {hit[2]}" + (f".{hit[3]}" if hit[3] else "")
@@ -51,9 +58,12 @@ def scan(path):
                 if not total:
                     continue
                 day = datetime.fromisoformat(d["timestamp"].replace("Z", "+00:00")).astimezone().date().isoformat()
+                name = public_name(m.get("model") or "")
+                if not name:
+                    continue
                 key = m.get("responseId") or m.get("id") or d.get("uuid") or d["timestamp"] + str(d.get("id"))
                 if key not in out or total > out[key][2]:
-                    out[key] = (day, public_name(m.get("model") or ""), total, output)
+                    out[key] = (day, name, total, output)
     except OSError as e:
         print("unreadable:", e.strerror)
     return out
@@ -67,10 +77,29 @@ def main():
             for k, v in part.items():
                 if k not in msgs or v[2] > msgs[k][2]:
                     msgs[k] = v
+    for path in glob.glob(LOCAL + "/messages/*.gz"):
+        with gzip.open(path) as fh:
+            for k, (day, model, total, output) in json.load(fh).items():
+                name = public_name(model)
+                if name and (k not in msgs or total > msgs[k][2]):
+                    msgs[k] = (day, name, total, output)
+
+    # Some logs copy a message without its id. Drop the copy when the original is present.
+    has_id = lambda k: k.startswith(("msg_", "chatcmpl"))
+    originals = {v for k, v in msgs.items() if has_id(k)}
+    msgs = {k: v for k, v in msgs.items() if has_id(k) or v[2] < 15000 or v not in originals}
+
     days = collections.defaultdict(lambda: [0, 0])
     for day, model, total, output in msgs.values():
         days[day, model][0] += total
         days[day, model][1] += output
+
+    # The ledger and the messages describe the same calls, so take the larger, never the sum.
+    if os.path.exists(LOCAL + "/ledger.json"):
+        with open(LOCAL + "/ledger.json") as fh:
+            for day, (total, output) in json.load(fh).items():
+                if total > days[day, OTHER][0]:
+                    days[day, OTHER] = [total, output]
 
     # Claude Code's own daily totals cover days whose logs are gone. They have no output split.
     try:
@@ -92,7 +121,7 @@ def main():
                 if total > days[day, model][0]:
                     days[day, model] = [total, output]
 
-    rows = [[d, m, t, o] for (d, m), (t, o) in sorted(days.items()) if t]
+    rows = [[d, m, t, o] for (d, m), (t, o) in sorted(days.items()) if t >= 5000]  # smaller rows are test fixtures
     if not rows:
         raise SystemExit("no usage found; file left unchanged")
     with open(OUT + ".tmp", "w") as fh:

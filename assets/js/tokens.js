@@ -16,7 +16,7 @@
   const show = (d, o) => new Date(ms(d)).toLocaleDateString("en-US", { timeZone: "UTC", ...o });
   const nice = (d) => show(d, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
   const fmt = (n) => {
-    const u = [[1e9, "B"], [1e6, "M"], [1e3, "K"]].find(([k]) => n >= k * 0.9995);
+    const u = [[1e12, "T"], [1e9, "B"], [1e6, "M"], [1e3, "K"]].find(([k]) => n >= k * 0.9995);
     if (!u) return String(n);
     const v = n / u[0];
     return v.toFixed(v >= 99.95 ? 0 : v >= 9.995 ? 1 : 2) + " " + u[1];
